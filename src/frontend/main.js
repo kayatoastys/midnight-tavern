@@ -1,226 +1,292 @@
-// 📋 EXAMPLE FILE — use this as a reference when writing frontend JavaScript.
-// Shows how to make fetch calls to a REST API and render data to the DOM.
+const API = '/api';
 
-/**
- * main.js — Frontend logic for the Task Manager app.
- *
- * This file demonstrates how to:
- *  - Make async/await fetch calls to a REST API
- *  - Render data to the DOM
- *  - Handle form submissions
- *  - Use event delegation for dynamic button clicks
- */
+// ── STATE ──────────────────────────────────────────────────────────────────
+let currentUser = null;
+let allQuests   = [];
+let allItems    = [];
 
-// ---------------------------------------------------------------------------
-// API base URL — all fetch calls use this as a prefix
-// ---------------------------------------------------------------------------
+// ── TOAST ──────────────────────────────────────────────────────────────────
+function toast(msg, type = '') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast show ${type}`;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.className = 'toast'; }, 3000);
+}
 
-const API_URL = '/api/tasks';
-
-// ---------------------------------------------------------------------------
-// DOM element references
-// ---------------------------------------------------------------------------
-
-const taskForm = document.getElementById('task-form');
-const taskTitleInput = document.getElementById('task-title');
-const taskList = document.getElementById('task-list');
-
-// ---------------------------------------------------------------------------
-// API functions — each one talks to a different endpoint
-// ---------------------------------------------------------------------------
-
-/**
- * Fetch all tasks from the API.
- * @returns {Promise<Array>} Array of task objects.
- */
-const fetchTasks = async () => {
-  const response = await fetch(API_URL);
-
-  if (!response.ok) {
-    throw new Error('Failed to fetch tasks');
-  }
-
-  return response.json();
-};
-
-/**
- * Create a new task.
- * @param {string} title - The title for the new task.
- * @returns {Promise<Object>} The created task object.
- */
-const createTask = async (title) => {
-  const response = await fetch(API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title }),
+// ── NAVIGATION ─────────────────────────────────────────────────────────────
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(`page-${btn.dataset.page}`).classList.add('active');
   });
-
-  if (!response.ok) {
-    throw new Error('Failed to create task');
-  }
-
-  return response.json();
-};
-
-/**
- * Toggle a task's completed status.
- * @param {number} id        - The task ID.
- * @param {boolean} completed - The new completed value.
- * @returns {Promise<Object>} The updated task object.
- */
-const toggleTask = async (id, completed) => {
-  const response = await fetch(`${API_URL}/${id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ completed }),
-  });
-
-  if (!response.ok) {
-    throw new Error('Failed to update task');
-  }
-
-  return response.json();
-};
-
-/**
- * Delete a task by ID.
- * @param {number} id - The task ID to delete.
- */
-const deleteTask = async (id) => {
-  const response = await fetch(`${API_URL}/${id}`, {
-    method: 'DELETE',
-  });
-
-  if (!response.ok) {
-    throw new Error('Failed to delete task');
-  }
-};
-
-// ---------------------------------------------------------------------------
-// Rendering — turn task data into HTML elements
-// ---------------------------------------------------------------------------
-
-/**
- * Render an array of tasks into the task list.
- * Clears the list first, then creates an <li> for each task.
- * @param {Array} tasks - Array of task objects from the API.
- */
-const renderTasks = (tasks) => {
-  // Clear the current list
-  taskList.innerHTML = '';
-
-  tasks.forEach((task) => {
-    const li = document.createElement('li');
-
-    // Add 'completed' class when the task is done
-    if (task.completed) {
-      li.classList.add('completed');
-    }
-
-    // Task title text
-    const span = document.createElement('span');
-    span.textContent = task.title;
-
-    // Toggle complete / undo button
-    const toggleBtn = document.createElement('button');
-    toggleBtn.classList.add('toggle-btn');
-    toggleBtn.textContent = task.completed ? 'Undo' : 'Done';
-    toggleBtn.dataset.id = task.id;
-    toggleBtn.dataset.completed = task.completed;
-
-    // Delete button
-    const deleteBtn = document.createElement('button');
-    deleteBtn.classList.add('delete-btn');
-    deleteBtn.textContent = 'Delete';
-    deleteBtn.dataset.id = task.id;
-
-    li.appendChild(span);
-    li.appendChild(toggleBtn);
-    li.appendChild(deleteBtn);
-    taskList.appendChild(li);
-  });
-};
-
-// ---------------------------------------------------------------------------
-// Load tasks — fetch from API and render
-// ---------------------------------------------------------------------------
-
-/**
- * Load all tasks from the API and render them on the page.
- */
-const loadTasks = async () => {
-  try {
-    const tasks = await fetchTasks();
-    renderTasks(tasks);
-  } catch (error) {
-    showError(error.message);
-  }
-};
-
-// ---------------------------------------------------------------------------
-// Error display helper
-// ---------------------------------------------------------------------------
-
-/**
- * Show a simple error message to the user.
- * @param {string} message - The error message to display.
- */
-const showError = (message) => {
-  alert(message);
-};
-
-// ---------------------------------------------------------------------------
-// Event listeners
-// ---------------------------------------------------------------------------
-
-// Handle new task form submission
-taskForm.addEventListener('submit', async (event) => {
-  event.preventDefault();
-
-  const title = taskTitleInput.value.trim();
-  if (!title) return;
-
-  try {
-    await createTask(title);
-    taskTitleInput.value = '';
-    await loadTasks();
-  } catch (error) {
-    showError(error.message);
-  }
 });
 
-// Event delegation — handle toggle and delete button clicks on the task list
-taskList.addEventListener('click', async (event) => {
-  const target = event.target;
+// ── USER SELECT ────────────────────────────────────────────────────────────
+const userSelect = document.getElementById('user-select');
 
-  // Toggle complete / undo
-  if (target.classList.contains('toggle-btn')) {
-    const id = Number(target.dataset.id);
-    const currentlyCompleted = target.dataset.completed === 'true';
-
-    try {
-      await toggleTask(id, !currentlyCompleted);
-      await loadTasks();
-    } catch (error) {
-      showError(error.message);
-    }
+async function loadUsers() {
+  try {
+    const res = await fetch(`${API}/users`);
+    const users = await res.json();
+    userSelect.innerHTML = users.map(u =>
+      `<option value="${u.id}">${u.username} (${u.class})</option>`
+    ).join('');
+    await selectUser(users[0].id);
+  } catch {
+    toast('Could not load users', 'error');
   }
+}
 
-  // Delete
-  if (target.classList.contains('delete-btn')) {
-    const id = Number(target.dataset.id);
+userSelect.addEventListener('change', () => selectUser(Number(userSelect.value)));
 
-    try {
-      await deleteTask(id);
-      await loadTasks();
-    } catch (error) {
-      showError(error.message);
-    }
+async function selectUser(id) {
+  try {
+    const res = await fetch(`${API}/users/${id}`);
+    currentUser = await res.json();
+    renderProfile();
+    renderInventory();
+  } catch {
+    toast('Could not load user', 'error');
   }
+}
+
+// ── PROFILE ────────────────────────────────────────────────────────────────
+function rankIcon(rank) {
+  if (rank?.includes('Mythic'))  return '🐱‍👤';
+  if (rank?.includes('Gold'))    return '🐱‍🏍';
+  if (rank?.includes('Silver'))  return '🐱‍💻';
+  return '🐱';
+}
+
+function xpForNextLevel(level) { return level * 100; }
+
+function renderProfile() {
+  if (!currentUser) return;
+  const u = currentUser;
+  const xpNeeded = xpForNextLevel(u.level);
+  const xpPct = Math.min(100, Math.round((u.xp / xpNeeded) * 100));
+
+  document.getElementById('profile-content').innerHTML = `
+    <div class="rank-banner">
+      <span class="rank-icon">${rankIcon(u.guildRank)}</span>
+      <div>
+        <div class="rank-name">${u.guildRank}</div>
+        <div class="rank-class">${u.class}</div>
+      </div>
+    </div>
+    <div class="profile-grid">
+      <div class="stat-card">
+        <div class="stat-label">Adventurer</div>
+        <div class="stat-value">${u.username}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Level</div>
+        <div class="stat-value">${u.level}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Gold</div>
+        <div class="stat-value">🪙 ${u.gold}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total XP</div>
+        <div class="stat-value">${u.xp}</div>
+        <div class="stat-sub">${xpNeeded - u.xp} xp to next level</div>
+      </div>
+    </div>
+    <div class="xp-bar-wrap">
+      <div class="xp-bar-label">
+        <span>Level ${u.level}</span>
+        <span>${u.xp} / ${xpNeeded} XP</span>
+      </div>
+      <div class="xp-bar-track">
+        <div class="xp-bar-fill" style="width: ${xpPct}%"></div>
+      </div>
+    </div>
+  `;
+}
+
+// ── QUESTS ─────────────────────────────────────────────────────────────────
+async function loadQuests(difficulty = '') {
+  try {
+    const url = difficulty ? `${API}/quests?difficulty=${difficulty}` : `${API}/quests`;
+    const res = await fetch(url);
+    allQuests = await res.json();
+    renderQuests();
+  } catch {
+    toast('Could not load quests', 'error');
+  }
+}
+
+function renderQuests() {
+  const container = document.getElementById('quests-list');
+  if (!allQuests.length) {
+    container.innerHTML = '<p class="placeholder">No quests available.</p>';
+    return;
+  }
+  container.innerHTML = `<div class="quest-grid">${allQuests.map(questCard).join('')}</div>`;
+  container.querySelectorAll('.accept-btn').forEach(btn => {
+    btn.addEventListener('click', () => acceptQuest(Number(btn.dataset.id)));
+  });
+}
+
+function questCard(q) {
+  const locked = currentUser && q.requiredLevel > currentUser.level;
+  return `
+    <div class="quest-card">
+      <div class="quest-name">${q.questName}</div>
+      <div class="quest-meta">
+        <span class="diff-badge diff-${q.difficulty}">${q.difficulty}</span>
+        <span class="req-level">Lv. ${q.requiredLevel}+</span>
+      </div>
+      <div class="quest-rewards">
+        <span class="reward">⚡ ${q.xpReward} XP</span>
+        <span class="reward">🪙 ${q.goldReward} Gold</span>
+      </div>
+      <button class="accept-btn" data-id="${q.id}" ${locked ? 'disabled' : ''}>
+        ${locked ? `🔒 Requires Lv. ${q.requiredLevel}` : 'Accept Quest'}
+      </button>
+    </div>
+  `;
+}
+
+async function acceptQuest(questId) {
+  if (!currentUser) return toast('Select an adventurer first', 'error');
+  try {
+    const res = await fetch(`${API}/quests/${questId}/accept`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: currentUser.id }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || 'Failed');
+    toast(`Quest accepted! Good luck, ${currentUser.username}.`, 'success');
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+// Quest filters
+document.querySelectorAll('.filter-btn[data-diff]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn[data-diff]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    loadQuests(btn.dataset.diff);
+  });
 });
 
-// ---------------------------------------------------------------------------
-// Initial load — fetch and display tasks when the page loads
-// ---------------------------------------------------------------------------
+// ── SHOP ───────────────────────────────────────────────────────────────────
+async function loadShop() {
+  try {
+    const res = await fetch(`${API}/shop/items`);
+    allItems = await res.json();
+    renderShop('');
+  } catch {
+    toast('Could not load shop', 'error');
+  }
+}
 
-document.addEventListener('DOMContentLoaded', loadTasks);
+function renderShop(type) {
+  const filtered = type ? allItems.filter(i => i.itemType === type) : allItems;
+  const container = document.getElementById('shop-list');
+  if (!filtered.length) {
+    container.innerHTML = '<p class="placeholder">No items available.</p>';
+    return;
+  }
+  container.innerHTML = `<div class="shop-grid">${filtered.map(shopCard).join('')}</div>`;
+  container.querySelectorAll('.buy-btn').forEach(btn => {
+    btn.addEventListener('click', () => buyItem(Number(btn.dataset.id)));
+  });
+}
+
+function shopCard(item) {
+  const canAfford = currentUser && currentUser.gold >= item.price;
+  return `
+    <div class="shop-card">
+      <div class="item-name">${item.itemName}</div>
+      <span class="item-type-badge">${item.itemType}</span>
+      <div class="item-stat-range">
+        Stat roll: <span>${item.minStat} – ${item.maxStat}</span>
+      </div>
+      <div class="item-price">🪙 ${item.price}</div>
+      <button class="buy-btn" data-id="${item.id}" ${!canAfford ? 'disabled' : ''}>
+        ${!canAfford ? 'Not enough gold' : 'Buy'}
+      </button>
+    </div>
+  `;
+}
+
+async function buyItem(itemId) {
+  if (!currentUser) return toast('Select an adventurer first', 'error');
+  try {
+    const res = await fetch(`${API}/shop/buy`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: currentUser.id, itemId }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || 'Purchase failed');
+    toast(`🎲 You received a ${data.rarityTier} item with +${data.rolledStat} stat!`, 'success');
+    await selectUser(currentUser.id);
+    renderShop(document.querySelector('.shop-filter.active')?.dataset.type || '');
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+// Shop filters
+document.querySelectorAll('.shop-filter').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.shop-filter').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderShop(btn.dataset.type);
+  });
+});
+
+// ── INVENTORY ──────────────────────────────────────────────────────────────
+async function renderInventory(rarity = '') {
+  if (!currentUser) return;
+  try {
+    const url = rarity
+      ? `${API}/inventory/${currentUser.id}?rarity=${rarity}`
+      : `${API}/inventory/${currentUser.id}`;
+    const res = await fetch(url);
+    const items = await res.json();
+    const container = document.getElementById('inventory-list');
+    if (!items.length) {
+      container.innerHTML = '<p class="placeholder">No items yet — visit the shop or complete quests!</p>';
+      return;
+    }
+    container.innerHTML = `<div class="inv-grid">${items.map(invCard).join('')}</div>`;
+  } catch {
+    document.getElementById('inventory-list').innerHTML = '<p class="placeholder">Could not load inventory.</p>';
+  }
+}
+
+function invCard(inst) {
+  return `
+    <div class="inv-card ${inst.rarityTier}">
+      <div class="item-name">${inst.itemName}</div>
+      <span class="rarity-badge ${inst.rarityTier}">${inst.rarityTier}</span>
+      <div class="inv-stat">+${inst.rolledStat}</div>
+      <div class="item-type-badge">${inst.itemType}</div>
+      <div class="inv-source">${inst.source === 'quest_drop' ? '⚔️ Quest drop' : '🛒 Purchased'}</div>
+    </div>
+  `;
+}
+
+// Inventory filters
+document.querySelectorAll('.inv-filter').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.inv-filter').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderInventory(btn.dataset.rarity);
+  });
+});
+
+// ── BOOT ───────────────────────────────────────────────────────────────────
+await loadUsers();
+await loadQuests();
+await loadShop();

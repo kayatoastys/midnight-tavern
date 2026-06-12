@@ -1,55 +1,92 @@
 <!DOCTYPE html>
-<!-- 📋 EXAMPLE FILE — use this as a reference when creating your own HTML pages. -->
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Task Manager</title>
-
-  <!-- Link to our stylesheet -->
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Midnight Tavern</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
-
 <body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-icon">🐱</span>
+        <span class="brand-name">The Midnight Tavern</span>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" data-page="profile">
+          <span class="nav-icon">⚔️</span> Adventurer
+        </button>
+        <button class="nav-btn" data-page="quests">
+          <span class="nav-icon">📜</span> Quest Board
+        </button>
+        <button class="nav-btn" data-page="shop">
+          <span class="nav-icon">🛒</span> Shop
+        </button>
+        <button class="nav-btn" data-page="inventory">
+          <span class="nav-icon">🎒</span> Inventory
+        </button>
+      </nav>
+      <div class="sidebar-user">
+        <div class="user-select-wrap">
+          <label>Playing as</label>
+          <select id="user-select"><option>Loading...</option></select>
+        </div>
+      </div>
+    </aside>
 
-  <!-- Page header -->
-  <header>
-    <h1>Task Manager</h1>
-    <p>A simple app to manage your tasks</p>
-  </header>
+    <main class="content">
+      <!-- PROFILE PAGE -->
+      <section class="page active" id="page-profile">
+        <h1 class="page-title">Adventurer Profile</h1>
+        <div id="profile-content">
+          <p class="placeholder">Select an adventurer to begin.</p>
+        </div>
+      </section>
 
-  <main>
+      <!-- QUESTS PAGE -->
+      <section class="page" id="page-quests">
+        <h1 class="page-title">Quest Board</h1>
+        <div class="filter-bar">
+          <button class="filter-btn active" data-diff="">All</button>
+          <button class="filter-btn" data-diff="easy">Easy</button>
+          <button class="filter-btn" data-diff="medium">Medium</button>
+          <button class="filter-btn" data-diff="hard">Hard</button>
+          <button class="filter-btn" data-diff="legendary">Legendary</button>
+        </div>
+        <div id="quests-list"><p class="placeholder">Loading quests...</p></div>
+      </section>
 
-    <!-- Form to add a new task -->
-    <section id="add-task-section">
-      <h2>Add a Task</h2>
-      <form id="task-form">
-        <label for="task-title">Task title:</label>
-        <input type="text" id="task-title" name="title" placeholder="Enter a task..." required>
-        <button type="submit">Add</button>
-      </form>
-    </section>
+      <!-- SHOP PAGE -->
+      <section class="page" id="page-shop">
+        <h1 class="page-title">Tavern Shop</h1>
+        <div class="filter-bar">
+          <button class="filter-btn shop-filter active" data-type="">All</button>
+          <button class="filter-btn shop-filter" data-type="sword">Swords</button>
+          <button class="filter-btn shop-filter" data-type="staff">Staffs</button>
+          <button class="filter-btn shop-filter" data-type="armor">Armor</button>
+          <button class="filter-btn shop-filter" data-type="potion">Potions</button>
+        </div>
+        <div id="shop-list"><p class="placeholder">Loading shop...</p></div>
+      </section>
 
-    <!-- Task list section -->
-    <section id="task-list-section">
-      <h2>Your Tasks</h2>
+      <!-- INVENTORY PAGE -->
+      <section class="page" id="page-inventory">
+        <h1 class="page-title">Inventory</h1>
+        <div class="filter-bar">
+          <button class="filter-btn inv-filter active" data-rarity="">All</button>
+          <button class="filter-btn inv-filter" data-rarity="common">Common</button>
+          <button class="filter-btn inv-filter" data-rarity="rare">Rare</button>
+          <button class="filter-btn inv-filter" data-rarity="legendary">Legendary</button>
+        </div>
+        <div id="inventory-list"><p class="placeholder">No items yet.</p></div>
+      </section>
+    </main>
+  </div>
 
-      <!--
-        This is where tasks will be rendered by JavaScript.
-        The main.js file fetches tasks from the API and
-        adds <li> elements inside this list.
-      -->
-      <ul id="task-list">
-        <!-- Tasks are loaded here by main.js -->
-      </ul>
-    </section>
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
 
-  </main>
-
-  <!-- Link to our JavaScript file (defer loads it after the HTML is parsed) -->
-  <script src="main.js" defer></script>
-
+  <script src="main.js" type="module"></script>
 </body>
-
 </html>
