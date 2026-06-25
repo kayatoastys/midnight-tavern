@@ -17,9 +17,23 @@ export const getQuestById = async (id) => {
   return result[0];
 };
 
-/** Get all quests for a specific user (their quest log). */
+/** Get all quests for a specific user joined with quest details. */
 export const getUserQuests = async (userId) => {
-  return db.select().from(userQuests).where(eq(userQuests.userId, userId));
+  return db
+    .select({
+      userQuestId:   userQuests.id,
+      status:        userQuests.status,
+      completedAt:   userQuests.completedAt,
+      questId:       quests.id,
+      questName:     quests.questName,
+      difficulty:    quests.difficulty,
+      xpReward:      quests.xpReward,
+      goldReward:    quests.goldReward,
+      requiredLevel: quests.requiredLevel,
+    })
+    .from(userQuests)
+    .innerJoin(quests, eq(userQuests.questId, quests.id))
+    .where(eq(userQuests.userId, userId));
 };
 
 /** Check if a user already has an active or completed entry for a quest. */

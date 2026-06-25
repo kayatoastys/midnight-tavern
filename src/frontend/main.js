@@ -164,20 +164,69 @@ async function loadQuests(difficulty = '') {
   }
 }
 
-function renderQuests() {
+async function renderQuests() {
   const container = document.getElementById('quests-list');
   if (!allQuests.length) {
     container.innerHTML = '<p class="placeholder">No quests available.</p>';
     return;
   }
-  container.innerHTML = `<div class="quest-grid">${allQuests.map(questCard).join('')}</div>`;
+
+  // Fetch user's quest log once, use for both sections
+  let userQuestLog = [];
+  if (currentUser && currentUser.username !== 'guest') {
+    try {
+      const res = await fetch(`${API}/quests/user/${currentUser.id}`);
+      userQuestLog = await res.json();
+    } catch { /* silently ignore */ }
+  }
+
+  const activeQuests = userQuestLog.filter(q => q.status === 'active');
+  const takenQuestIds = new Set(userQuestLog.map(q => q.questId));
+
+  const activeSection = activeQuests.length ? `
+    <div class="active-quests-section">
+      <h2 class="active-quests-title">⚔️ In Progress</h2>
+      <div class="quest-grid">
+        ${activeQuests.map(activeQuestCard).join('')}
+      </div>
+    </div>
+  ` : '';
+
+  container.innerHTML = `
+    ${activeSection}
+    <h2 class="active-quests-title" style="margin-bottom: 1rem;">📜 Available Quests</h2>
+    <div class="quest-grid">${allQuests.map(q => questCard(q, takenQuestIds)).join('')}</div>
+  `;
+
   container.querySelectorAll('.accept-btn').forEach(btn => {
     btn.addEventListener('click', () => acceptQuest(Number(btn.dataset.id)));
   });
+  container.querySelectorAll('.complete-btn').forEach(btn => {
+    btn.addEventListener('click', () => completeQuest(Number(btn.dataset.id)));
+  });
 }
 
-function questCard(q) {
+function questCard(q, takenQuestIds = new Set()) {
   const locked = currentUser && q.requiredLevel > currentUser.level;
+  const taken = takenQuestIds.has(q.id);
+
+  if (taken) {
+    return `
+      <div class="quest-card quest-taken">
+        <div class="quest-name">${q.questName}</div>
+        <div class="quest-meta">
+          <span class="diff-badge diff-${q.difficulty}">${q.difficulty}</span>
+          <span class="req-level">Lv. ${q.requiredLevel}+</span>
+        </div>
+        <div class="quest-rewards">
+          <span class="reward">⚡ ${q.xpReward} XP</span>
+          <span class="reward">🪙 ${q.goldReward} Gold</span>
+        </div>
+        <button class="accept-btn" disabled>✅ Already accepted</button>
+      </div>
+    `;
+  }
+
   return `
     <div class="quest-card">
       <div class="quest-name">${q.questName}</div>
@@ -196,6 +245,25 @@ function questCard(q) {
   `;
 }
 
+function activeQuestCard(q) {
+  return `
+    <div class="quest-card active-quest">
+      <div class="quest-name">${q.questName}</div>
+      <div class="quest-meta">
+        <span class="diff-badge diff-${q.difficulty}">${q.difficulty}</span>
+        <span class="req-level">Lv. ${q.requiredLevel}+</span>
+      </div>
+      <div class="quest-rewards">
+        <span class="reward">⚡ ${q.xpReward} XP</span>
+        <span class="reward">🪙 ${q.goldReward} Gold</span>
+      </div>
+      <button class="complete-btn" data-id="${q.questId}">
+        ✅ Complete Quest
+      </button>
+    </div>
+  `;
+}
+
 async function acceptQuest(questId) {
   if (!currentUser) return toast('Select an adventurer first', 'error');
   try {
@@ -207,6 +275,30 @@ async function acceptQuest(questId) {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error?.message || 'Failed');
     toast(`Quest accepted! Good luck, ${currentUser.username}.`, 'success');
+    await renderQuests();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+async function completeQuest(questId) {
+  if (!currentUser) return toast('Select an adventurer first', 'error');
+  try {
+    const res = await fetch(`${API}/quests/${questId}/complete`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: currentUser.id }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || 'Failed');
+
+    let msg = `✅ ${data.message} +${data.xpGained} XP, +${data.goldGained} Gold`;
+    if (data.levelUp) msg += ` 🎉 Level up! Now level ${data.levelUp.newLevel}`;
+    if (data.lootDrop) msg += ` 🎲 Loot: ${data.lootDrop.rarityTier} ${data.lootDrop.itemName}!`;
+    toast(msg, 'success');
+
+    await selectUser(currentUser.id);
+    await renderQuests();
   } catch (e) {
     toast(e.message, 'error');
   }

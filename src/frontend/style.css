@@ -338,6 +338,43 @@ body {
 .accept-btn:hover { background: var(--wine); }
 .accept-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
+.active-quests-section {
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-gold);
+}
+
+.active-quests-title {
+  font-size: 15px;
+  color: var(--gold);
+  margin-bottom: 1rem;
+  letter-spacing: 0.03em;
+}
+
+.active-quest {
+  border-color: var(--gold-dim) !important;
+}
+
+.complete-btn {
+  margin-top: 4px;
+  padding: 7px 0;
+  background: #1a3320;
+  border: 1px solid #3a6640;
+  border-radius: var(--radius-sm);
+  color: #8fcc9a;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s;
+  width: 100%;
+}
+
+.complete-btn:hover { background: #2a5530; }
+
+.quest-taken {
+  opacity: 0.5;
+}
+
 /* ── SHOP CARDS ── */
 .shop-card {
   background: var(--bg-card);

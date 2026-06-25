@@ -119,7 +119,6 @@ export const completeQuest = async (req, res, next) => {
 
     // Check for level up
     const levelUp = checkLevelUp(user.level, newXp);
-    console.log('levelUp result:', levelUp);  // ← add this temporarily
     const updatedStats = levelUp
       ? { xp: levelUp.xp, gold: newGold, level: levelUp.level, guildRank: levelUp.guildRank }
       : { xp: newXp, gold: newGold };
