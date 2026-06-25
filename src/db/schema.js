@@ -1,11 +1,4 @@
-// ✏️ EDIT THIS FILE — add your own table schemas below the example `tasks` table.
-// After adding a new table, run `npm run db` to recreate the database.
-
-/**
- * All table schemas live here. Add new tables below and run `npm run db` to apply.
- */
-
-import { sqliteTable, text, integer, real } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core';
 
 // ─── USERS ────────────────────────────────────────────────────────────────────
 // Stores all registered players and their RPG stats.
@@ -46,14 +39,17 @@ export const userQuests = sqliteTable('user_quests', {
 });
 
 // ─── ITEMS ────────────────────────────────────────────────────────────────────
-// Item templates available in the shop. Each has a stat range for the gacha roll.
+// Item templates available in the shop.
+// baseStat reflects the item's price/tier — pricier items have a higher floor.
+// minStat/maxStat is the BONUS roll range added on top of baseStat by the gacha.
 
 export const items = sqliteTable('items', {
   id:       integer('id').primaryKey({ autoIncrement: true }),
   itemName: text('item_name').notNull(),
   itemType: text('item_type').notNull(),                        // sword | staff | armor | potion
-  minStat:  integer('min_stat').notNull(),                      // lowest possible rolled_stat
-  maxStat:  integer('max_stat').notNull(),                      // highest possible rolled_stat
+  baseStat: integer('base_stat').notNull(),                     // fixed floor stat, scales with price
+  minStat:  integer('min_stat').notNull(),                      // lowest possible bonus roll (usually 0)
+  maxStat:  integer('max_stat').notNull(),                      // highest possible bonus roll
   price:    integer('price').notNull(),
 });
 
@@ -65,7 +61,7 @@ export const itemInstances = sqliteTable('item_instances', {
   id:         integer('id').primaryKey({ autoIncrement: true }),
   userId:     integer('user_id').notNull().references(() => users.id),
   itemId:     integer('item_id').notNull().references(() => items.id),
-  rolledStat: integer('rolled_stat').notNull(),                 // randomly rolled on acquisition
+  rolledStat: integer('rolled_stat').notNull(),                 // baseStat + bonus roll
   rarityTier: text('rarity_tier').notNull(),                    // common | rare | legendary
   source:     text('source').notNull(),                         // shop | quest_drop
   obtainedAt: text('obtained_at').notNull().$defaultFn(() => new Date().toISOString()),

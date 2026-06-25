@@ -1,16 +1,9 @@
-/**
- * Gacha roll utility.
- * Used by both shopController (on purchase) and questsController (on quest completion).
- *
- * @param {number} minStat - The item's minimum possible stat (from the items table)
- * @param {number} maxStat - The item's maximum possible stat (from the items table)
- * @returns {{ rolledStat: number, rarityTier: string }}
- */
-export const gachaRoll = (minStat, maxStat) => {
-  const rolledStat = Math.floor(Math.random() * (maxStat - minStat + 1)) + minStat;
+export const gachaRoll = (baseStat, minStat, maxStat) => {
+  const bonusRoll = Math.floor(Math.random() * (maxStat - minStat + 1)) + minStat;
+  const rolledStat = baseStat + bonusRoll;
 
   const range = maxStat - minStat;
-  const threshold = (rolledStat - minStat) / range;
+  const threshold = range === 0 ? 1 : (bonusRoll - minStat) / range;
 
   let rarityTier;
   if (threshold >= 0.85) {
@@ -22,5 +15,4 @@ export const gachaRoll = (minStat, maxStat) => {
   }
 
   return { rolledStat, rarityTier };
-}
-;
+};

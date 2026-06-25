@@ -119,6 +119,7 @@ export const completeQuest = async (req, res, next) => {
 
     // Check for level up
     const levelUp = checkLevelUp(user.level, newXp);
+    console.log('levelUp result:', levelUp);  // ← add this temporarily
     const updatedStats = levelUp
       ? { xp: levelUp.xp, gold: newGold, level: levelUp.level, guildRank: levelUp.guildRank }
       : { xp: newXp, gold: newGold };
@@ -131,7 +132,7 @@ export const completeQuest = async (req, res, next) => {
       const items = await getAllItems();
       if (items.length > 0) {
         const randomItem = items[Math.floor(Math.random() * items.length)];
-        const { rolledStat, rarityTier } = gachaRoll(randomItem.minStat, randomItem.maxStat);
+        const { rolledStat, rarityTier } = gachaRoll(randomItem.baseStat, randomItem.minStat, randomItem.maxStat);
 
         await createItemInstance({
           userId: Number(userId),

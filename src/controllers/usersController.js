@@ -144,3 +144,27 @@ export const removeUser = async (req, res, next) => {
     next(err);
   }
 };
+
+/** POST /api/users/login
+ *  Body: { username, password }
+ *  Checks credentials and returns the user if correct.
+ */
+export const loginUser = async (req, res, next) => {
+  try {
+    const { username, password } = req.body;
+
+    if (!username) throw new AppError('VALIDATION_ERROR', 'Username is required');
+    if (!password) throw new AppError('VALIDATION_ERROR', 'Password is required');
+
+    const user = await getUserByUsername(username);
+    if (!user) throw new AppError('NOT_FOUND', 'User not found');
+
+    if (user.password !== password) {
+      throw new AppError('VALIDATION_ERROR', 'Incorrect password');
+    }
+
+    res.status(200).json(user);
+  } catch (err) {
+    next(err);
+  }
+};

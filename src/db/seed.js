@@ -1,13 +1,4 @@
-// ✏️ EDIT THIS FILE — add seed data for your own tables below the example tasks.
 
-/**
- * Seed data and database reset script. Run with: npm run db
- *
- * To add your own seed data:
- *   1. Import your table schema from './schema.js'
- *   2. Add a sample data array
- *   3. Insert it inside the seed() function with db.insert()
- */
 
 import fs from 'fs';
 import path from 'path';
@@ -22,11 +13,11 @@ import { users, quests, items } from './schema.js';
 
 /** Sample users — one of each class for testing. */
 const sampleUsers = [
-  { username: 'aria',  password: 'password123', class: 'mage',   level: 1, xp: 0,   gold: 100 },
-  { username: 'bjorn', password: 'password123', class: 'knight', level: 3, xp: 240, gold: 320 },
-  { username: 'lyra',  password: 'password123', class: 'ranger', level: 5, xp: 610, gold: 550 },
+  { username: 'guest',  password: '',            class: 'ranger', level: 0, xp: 0,   gold: 0,   guildRank: 'Bronze Adventurer' },
+  { username: 'aria',   password: 'aria', class: 'mage',   level: 1, xp: 0,   gold: 100, guildRank: 'Bronze Adventurer' },
+  { username: 'bjorn',  password: 'bjorn', class: 'knight', level: 3, xp: 240, gold: 320, guildRank: 'Bronze Adventurer' },
+  { username: 'lyra', password: 'lyra', class: 'ranger', level: 5, xp: 110, gold: 550, guildRank: 'Silver Adventurer' },
 ];
-
 /** Quest board — a spread of difficulties with appropriate rewards. */
 const sampleQuests = [
   // Easy quests — level 1+
@@ -48,26 +39,29 @@ const sampleQuests = [
   { questName: 'Seal the Demon Portal',     difficulty: 'legendary', xpReward: 600, goldReward: 450, requiredLevel: 10 },
 ];
 
-/** Shop items — each has a min/max stat range for the gacha roll. */
+/**
+ * Shop items — each has a baseStat (scales with price/tier) plus a small
+ * bonus roll range added on top by the gacha. Final rolledStat = baseStat + bonus.
+ */
 const sampleItems = [
   // Swords
-  { itemName: 'Rusty Sword',    itemType: 'sword',  minStat: 5,  maxStat: 15,  price: 50  },
-  { itemName: 'Iron Sword',     itemType: 'sword',  minStat: 15, maxStat: 35,  price: 120 },
-  { itemName: 'Enchanted Blade',itemType: 'sword',  minStat: 40, maxStat: 70,  price: 300 },
+  { itemName: 'Rusty Sword',     itemType: 'sword',  baseStat: 10,  minStat: 0, maxStat: 5,  price: 50  },
+  { itemName: 'Iron Sword',      itemType: 'sword',  baseStat: 25,  minStat: 0, maxStat: 10, price: 120 },
+  { itemName: 'Enchanted Blade', itemType: 'sword',  baseStat: 55,  minStat: 0, maxStat: 20, price: 300 },
 
   // Staffs
-  { itemName: 'Wooden Staff',   itemType: 'staff',  minStat: 5,  maxStat: 15,  price: 50  },
-  { itemName: 'Mage Staff',     itemType: 'staff',  minStat: 20, maxStat: 40,  price: 140 },
-  { itemName: 'Arcane Sceptre', itemType: 'staff',  minStat: 45, maxStat: 75,  price: 320 },
+  { itemName: 'Wooden Staff',    itemType: 'staff',  baseStat: 10,  minStat: 0, maxStat: 5,  price: 50  },
+  { itemName: 'Mage Staff',      itemType: 'staff',  baseStat: 30,  minStat: 0, maxStat: 10, price: 140 },
+  { itemName: 'Arcane Sceptre',  itemType: 'staff',  baseStat: 60,  minStat: 0, maxStat: 20, price: 320 },
 
   // Armor
-  { itemName: 'Leather Armor',  itemType: 'armor',  minStat: 5,  maxStat: 15,  price: 60  },
-  { itemName: 'Chain Mail',     itemType: 'armor',  minStat: 20, maxStat: 40,  price: 150 },
-  { itemName: 'Dragon Scale',   itemType: 'armor',  minStat: 50, maxStat: 80,  price: 400 },
+  { itemName: 'Leather Armor',   itemType: 'armor',  baseStat: 10,  minStat: 0, maxStat: 5,  price: 60  },
+  { itemName: 'Chain Mail',      itemType: 'armor',  baseStat: 30,  minStat: 0, maxStat: 10, price: 150 },
+  { itemName: 'Dragon Scale',    itemType: 'armor',  baseStat: 65,  minStat: 0, maxStat: 20, price: 400 },
 
-  // Potions (flat stat = HP restored, no gacha variance needed but kept consistent)
-  { itemName: 'Minor Potion',   itemType: 'potion', minStat: 20, maxStat: 30,  price: 30  },
-  { itemName: 'Greater Potion', itemType: 'potion', minStat: 50, maxStat: 70,  price: 80  },
+  // Potions
+  { itemName: 'Minor Potion',    itemType: 'potion', baseStat: 20,  minStat: 0, maxStat: 10, price: 30  },
+  { itemName: 'Greater Potion',  itemType: 'potion', baseStat: 50,  minStat: 0, maxStat: 20, price: 80  },
 ];
 
 // --- Seed function ---

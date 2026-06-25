@@ -35,7 +35,7 @@ export const buyItem = async (req, res, next) => {
     }
 
     // Roll the gacha
-    const { rolledStat, rarityTier } = gachaRoll(item.minStat, item.maxStat);
+   const { rolledStat, rarityTier } = gachaRoll(item.baseStat, item.minStat, item.maxStat);
 
     // Deduct gold
     await updateUser(Number(userId), { gold: user.gold - item.price });

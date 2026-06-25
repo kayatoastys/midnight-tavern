@@ -40,7 +40,48 @@ async function loadUsers() {
   }
 }
 
-userSelect.addEventListener('change', () => selectUser(Number(userSelect.value)));
+userSelect.addEventListener('change', async () => {
+  const targetId = Number(userSelect.value);
+  const targetUsername = userSelect.options[userSelect.selectedIndex].text.split(' (')[0];
+
+  if (targetUsername === 'guest') {
+    await selectUser(targetId);
+    toast('Browsing as guest', '');
+    return;
+  }
+
+  const password = prompt(`Enter password for ${targetUsername}:`);
+
+  if (password === null) {
+    if (currentUser) userSelect.value = currentUser.id;
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API}/users/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: targetUsername, password }),
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      toast(data.error?.message || 'Login failed', 'error');
+      if (currentUser) userSelect.value = currentUser.id;
+      return;
+    }
+
+    currentUser = data;
+    renderProfile();
+    renderInventory();
+    renderShop(document.querySelector('.shop-filter.active')?.dataset.type || '');
+    renderQuests();
+    toast(`Welcome back, ${currentUser.username}!`, 'success');
+  } catch {
+    toast('Could not log in', 'error');
+    if (currentUser) userSelect.value = currentUser.id;
+  }
+});
 
 async function selectUser(id) {
   try {
@@ -48,6 +89,8 @@ async function selectUser(id) {
     currentUser = await res.json();
     renderProfile();
     renderInventory();
+    renderShop(document.querySelector('.shop-filter.active')?.dataset.type || '');
+    renderQuests();
   } catch {
     toast('Could not load user', 'error');
   }
@@ -67,7 +110,8 @@ function renderProfile() {
   if (!currentUser) return;
   const u = currentUser;
   const xpNeeded = xpForNextLevel(u.level);
-  const xpPct = Math.min(100, Math.round((u.xp / xpNeeded) * 100));
+  const xpIntoLevel = u.xp % xpNeeded;
+  const xpPct = Math.min(100, Math.round((xpIntoLevel / xpNeeded) * 100));
 
   document.getElementById('profile-content').innerHTML = `
     <div class="rank-banner">
@@ -93,13 +137,13 @@ function renderProfile() {
       <div class="stat-card">
         <div class="stat-label">Total XP</div>
         <div class="stat-value">${u.xp}</div>
-        <div class="stat-sub">${xpNeeded - u.xp} xp to next level</div>
+        <div class="stat-sub">${xpNeeded - xpIntoLevel} xp to next level</div>
       </div>
     </div>
     <div class="xp-bar-wrap">
       <div class="xp-bar-label">
         <span>Level ${u.level}</span>
-        <span>${u.xp} / ${xpNeeded} XP</span>
+        <span>${xpIntoLevel} / ${xpNeeded} XP</span>
       </div>
       <div class="xp-bar-track">
         <div class="xp-bar-fill" style="width: ${xpPct}%"></div>
