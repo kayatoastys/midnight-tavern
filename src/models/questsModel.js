@@ -21,14 +21,14 @@ export const getQuestById = async (id) => {
 export const getUserQuests = async (userId) => {
   return db
     .select({
-      userQuestId:   userQuests.id,
-      status:        userQuests.status,
-      completedAt:   userQuests.completedAt,
-      questId:       quests.id,
-      questName:     quests.questName,
-      difficulty:    quests.difficulty,
-      xpReward:      quests.xpReward,
-      goldReward:    quests.goldReward,
+      userQuestId: userQuests.id,
+      status: userQuests.status,
+      completedAt: userQuests.completedAt,
+      questId: quests.id,
+      questName: quests.questName,
+      difficulty: quests.difficulty,
+      xpReward: quests.xpReward,
+      goldReward: quests.goldReward,
       requiredLevel: quests.requiredLevel,
     })
     .from(userQuests)
@@ -61,5 +61,23 @@ export const completeUserQuest = async (userQuestId) => {
     .set({ status: 'completed', completedAt: new Date().toISOString() })
     .where(eq(userQuests.id, userQuestId))
     .returning();
+  return result[0];
+};
+
+/** Create a new quest. Returns the inserted row. */
+export const createQuest = async (data) => {
+  const result = await db.insert(quests).values(data).returning();
+  return result[0];
+};
+
+/** Update a quest by ID. Returns the updated row. */
+export const updateQuest = async (id, data) => {
+  const result = await db.update(quests).set(data).where(eq(quests.id, id)).returning();
+  return result[0];
+};
+
+/** Delete a quest by ID. Returns the deleted row. */
+export const deleteQuest = async (id) => {
+  const result = await db.delete(quests).where(eq(quests.id, id)).returning();
   return result[0];
 };

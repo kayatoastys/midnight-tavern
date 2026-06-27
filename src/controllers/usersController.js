@@ -77,9 +77,9 @@ export const registerUser = async (req, res, next) => {
   try {
     const { username, password, class: adventurerClass } = req.body;
 
-    if (!username)         throw new AppError('VALIDATION_ERROR', 'Username is required');
-    if (!password)         throw new AppError('VALIDATION_ERROR', 'Password is required');
-    if (!adventurerClass)  throw new AppError('VALIDATION_ERROR', 'Class is required');
+    if (!username) throw new AppError('VALIDATION_ERROR', 'Username is required');
+    if (!password) throw new AppError('VALIDATION_ERROR', 'Password is required');
+    if (!adventurerClass) throw new AppError('VALIDATION_ERROR', 'Class is required');
 
     const validClasses = ['knight', 'mage', 'ranger'];
     if (!validClasses.includes(adventurerClass.toLowerCase())) {

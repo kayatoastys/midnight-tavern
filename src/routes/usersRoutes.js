@@ -13,8 +13,8 @@ export const usersRouter = Router();
 
 usersRouter.post('/login', loginUser);
 
-usersRouter.get('/',      getUsers);
-usersRouter.get('/:id',   getUser);
-usersRouter.post('/',     registerUser);
-usersRouter.put('/:id',   editUser);
-usersRouter.delete('/:id',removeUser);
+usersRouter.get('/', getUsers);
+usersRouter.get('/:id', getUser);
+usersRouter.post('/', registerUser);
+usersRouter.put('/:id', editUser);
+usersRouter.delete('/:id', removeUser);
