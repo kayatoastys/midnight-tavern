@@ -26,3 +26,6 @@ drizzle
 
 # .env
 .env
+
+# local.db
+local.db
