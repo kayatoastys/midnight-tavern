@@ -23,3 +23,6 @@ _extras/api-docs/swagger-output.json
 
 # Drizzle migrations
 drizzle
+
+# .env
+.env
