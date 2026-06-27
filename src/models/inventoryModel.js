@@ -49,3 +49,9 @@ export const deleteItemInstance = async (id) => {
   const result = await db.delete(itemInstances).where(eq(itemInstances.id, id)).returning();
   return result[0];
 };
+
+/** Directly create an item instance (admin use). Returns the inserted row. */
+export const createItemInstance = async (data) => {
+  const result = await db.insert(itemInstances).values(data).returning();
+  return result[0];
+};
