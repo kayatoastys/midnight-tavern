@@ -406,7 +406,7 @@ function invCard(inst) {
     <div class="inv-card ${inst.rarityTier}">
       <div class="item-name">${inst.itemName}</div>
       <span class="rarity-badge ${inst.rarityTier}">${inst.rarityTier}</span>
-      <div class="inv-stat">+${inst.rolledStat}</div>
+      <div class="inv-stat">${inst.rolledStat}</div>
       <div class="item-type-badge">${inst.itemType}</div>
       <div class="inv-source">${inst.source === 'quest_drop' ? '⚔️ Quest drop' : '🛒 Purchased'}</div>
     </div>
