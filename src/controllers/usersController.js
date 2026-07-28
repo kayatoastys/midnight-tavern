@@ -89,10 +89,23 @@ export const registerUser = async (req, res, next) => {
     const existing = await getUserByUsername(username);
     if (existing) throw new AppError('VALIDATION_ERROR', 'Username already taken');
 
-    const newUser = await createUser({
+    res.locals.newUser = {
       username,
-      password,
+      password: res.locals.hash || password,
       class: adventurerClass.toLowerCase(),
+    };
+
+    next();
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const finaliseRegister = async (req, res, next) => {
+  try {
+    const newUser = await createUser({
+      ...res.locals.newUser,
+      password: res.locals.hash,
     });
 
     res.status(201).json(newUser);
@@ -159,12 +172,22 @@ export const loginUser = async (req, res, next) => {
     const user = await getUserByUsername(username);
     if (!user) throw new AppError('NOT_FOUND', 'User not found');
 
-    if (user.password !== password) {
-      throw new AppError('VALIDATION_ERROR', 'Incorrect password');
-    }
+    res.locals.hash = user.password;
+    res.locals.userId = user.id;
+    res.locals.user = user;
 
-    res.status(200).json(user);
+    next();
   } catch (err) {
     next(err);
   }
+};
+
+export const sendLoginResponse = (req, res) => {
+  const { password, ...safeUser } = res.locals.user;
+
+  res.status(200).json({
+    message: `Welcome back, ${safeUser.username}!`,
+    token: res.locals.token,
+    user: safeUser,
+  });
 };

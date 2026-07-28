@@ -8,9 +8,9 @@ import { users, quests, items, itemInstances } from './schema.js';
 
 const sampleUsers = [
   { username: 'guest',  password: '',            class: 'ranger', level: 0, xp: 0,   gold: 0,   guildRank: 'Bronze Adventurer' },
-  { username: 'aria',   password: 'aria', class: 'mage',   level: 1, xp: 0,   gold: 100, guildRank: 'Bronze Adventurer' },
-  { username: 'bjorn',  password: 'bjorn', class: 'knight', level: 3, xp: 240, gold: 320, guildRank: 'Bronze Adventurer' },
-  { username: 'lyra',   password: 'lyra', class: 'ranger', level: 5, xp: 110, gold: 550, guildRank: 'Silver Adventurer' },
+  { username: 'aria',   password: 'password123', class: 'mage',   level: 1, xp: 0,   gold: 100, guildRank: 'Bronze Adventurer' },
+  { username: 'bjorn',  password: 'password123', class: 'knight', level: 3, xp: 240, gold: 320, guildRank: 'Bronze Adventurer' },
+  { username: 'lyra',   password: 'password123', class: 'ranger', level: 5, xp: 110, gold: 550, guildRank: 'Silver Adventurer' },
 ];
 
 const sampleQuests = [

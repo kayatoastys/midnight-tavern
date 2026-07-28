@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | The Midnight Tavern</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="login-page">
+  <main class="login-shell">
+    <section class="login-panel">
+      <div class="login-brand">
+        <span class="brand-icon">MT</span>
+        <div>
+          <p class="login-kicker">Adventurer Access</p>
+          <h1>The Midnight Tavern</h1>
+        </div>
+      </div>
+
+      <form id="login-form" class="login-form">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" required />
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+
+        <button type="submit" id="login-button">Login</button>
+        <p id="login-message" class="login-message" aria-live="polite"></p>
+      </form>
+
+      <section class="register-dropdown">
+        <button type="button" id="register-toggle" class="register-toggle" aria-expanded="false" aria-controls="register-panel">
+          Create Account
+        </button>
+
+        <form id="register-form" class="register-form" hidden>
+          <div id="register-panel" class="register-panel">
+            <label for="register-username">Username</label>
+            <input id="register-username" name="username" type="text" autocomplete="username" required />
+
+            <label for="register-password">Password</label>
+            <input id="register-password" name="password" type="password" autocomplete="new-password" required />
+
+            <label for="register-class">Class</label>
+            <select id="register-class" name="class" required>
+              <option value="knight">Knight</option>
+              <option value="mage">Mage</option>
+              <option value="ranger">Ranger</option>
+            </select>
+
+            <button type="submit" id="register-button">Create Account</button>
+            <p id="register-message" class="login-message" aria-live="polite"></p>
+          </div>
+        </form>
+      </section>
+    </section>
+  </main>
+
+  <script src="js/getCurrentURL.js"></script>
+  <script src="js/queryCmds.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>

@@ -1,7 +1,13 @@
 const API = '/api';
+const token = localStorage.getItem('token');
+const savedUser = localStorage.getItem('currentUser');
+
+if (!token || !savedUser) {
+  window.location.href = 'login.html';
+}
 
 // ── STATE ──────────────────────────────────────────────────────────────────
-let currentUser = null;
+let currentUser = savedUser ? JSON.parse(savedUser) : null;
 let allQuests   = [];
 let allItems    = [];
 
@@ -26,61 +32,37 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
 
 // ── USER SELECT ────────────────────────────────────────────────────────────
 const userSelect = document.getElementById('user-select');
+const logoutBtn = document.getElementById('logout-btn');
 
 async function loadUsers() {
   try {
     const res = await fetch(`${API}/users`);
     const users = await res.json();
-    userSelect.innerHTML = users.map(u =>
+    const visibleUsers = currentUser
+      ? users.filter(u => u.id === currentUser.id)
+      : users;
+
+    userSelect.innerHTML = visibleUsers.map(u =>
       `<option value="${u.id}">${u.username} (${u.class})</option>`
     ).join('');
-    await selectUser(users[0].id);
+
+    if (currentUser) {
+      userSelect.value = currentUser.id;
+      await selectUser(currentUser.id);
+    }
   } catch {
     toast('Could not load users', 'error');
   }
 }
 
 userSelect.addEventListener('change', async () => {
-  const targetId = Number(userSelect.value);
-  const targetUsername = userSelect.options[userSelect.selectedIndex].text.split(' (')[0];
+  await selectUser(Number(userSelect.value));
+});
 
-  if (targetUsername === 'guest') {
-    await selectUser(targetId);
-    toast('Browsing as guest', '');
-    return;
-  }
-
-  const password = prompt(`Enter password for ${targetUsername}:`);
-
-  if (password === null) {
-    if (currentUser) userSelect.value = currentUser.id;
-    return;
-  }
-
-  try {
-    const res = await fetch(`${API}/users/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: targetUsername, password }),
-    });
-    const data = await res.json();
-
-    if (!res.ok) {
-      toast(data.error?.message || 'Login failed', 'error');
-      if (currentUser) userSelect.value = currentUser.id;
-      return;
-    }
-
-    currentUser = data;
-    renderProfile();
-    renderInventory();
-    renderShop(document.querySelector('.shop-filter.active')?.dataset.type || '');
-    renderQuests();
-    toast(`Welcome back, ${currentUser.username}!`, 'success');
-  } catch {
-    toast('Could not log in', 'error');
-    if (currentUser) userSelect.value = currentUser.id;
-  }
+logoutBtn.addEventListener('click', () => {
+  localStorage.removeItem('token');
+  localStorage.removeItem('currentUser');
+  window.location.href = 'login.html';
 });
 
 async function selectUser(id) {

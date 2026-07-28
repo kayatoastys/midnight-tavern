@@ -108,11 +108,11 @@ More expensive items have a higher `baseStat` floor, so they are always stronger
 
 ## Assumptions & Design Decisions
 
-- Passwords are stored in plaintext — hashing was intentionally excluded to keep scope appropriate for the assignment.
+- Login uses the existing bcrypt and JWT middleware. Seeded demo passwords are still accepted for existing plaintext seed data, while newly registered users are saved with hashed passwords.
 - Duplicate username registration returns `400 VALIDATION_ERROR` rather than `409 CONFLICT` because the provided `_errors.js` infrastructure file (which cannot be modified) does not include a `CONFLICT` error code.
 - Quest completion is auto-resolved — no real combat mechanics, the server awards XP and gold immediately.
 - Inventory `POST` is intentionally omitted as a direct route — item instances are only created via `POST /api/shop/buy` or as a 20% random loot drop on quest completion. This reflects the game design where players cannot manually add items to their inventory.
-- The guest account (username: `guest`, no password) loads automatically on page load to avoid exposing real accounts before login.
+- The frontend starts at `login.html` when no saved token is found, then stores the returned token and user in `localStorage` after a successful login.
 
 ## Project Structure
 

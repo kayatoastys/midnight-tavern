@@ -12,15 +12,22 @@
     "export": "zip -r export.zip . -x 'node_modules/*' 'export.zip'"
   },
   "nodemonConfig": {
-    "ignore": ["local.db", "*.db", "_extras/*", "src/frontend/*"],
+    "ignore": [
+      "local.db",
+      "*.db",
+      "_extras/*",
+      "src/frontend/*"
+    ],
     "ext": "js,mjs,cjs,json"
   },
   "dependencies": {
     "@libsql/client": "^0.15.0",
+    "bcrypt": "^6.0.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "drizzle-orm": "^0.38.0",
     "express": "^4.21.0",
+    "jsonwebtoken": "^9.0.3",
     "swagger-autogen": "^2.23.7",
     "swagger-ui-express": "^5.0.1"
   },
@@ -31,7 +38,13 @@
     "supertest": "^7.0.0",
     "vitest": "^2.1.9"
   },
-  "keywords": ["express", "rest-api", "drizzle-orm", "sqlite", "rpg"],
+  "keywords": [
+    "express",
+    "rest-api",
+    "drizzle-orm",
+    "sqlite",
+    "rpg"
+  ],
   "author": "Kayla Chua",
   "license": "ISC"
 }
